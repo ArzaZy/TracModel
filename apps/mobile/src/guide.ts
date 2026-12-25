@@ -41,7 +41,7 @@ const STEPS: Step[] = [
   { mascot: "celebrate", target: "Material", auto: "material", text: "Tap Material and pick a colour. That's your model, your style." },
   { mascot: "wand", text: "The mode tabs switch what you're doing: shape it, sculpt it, paint it, or animate it. Explore one at a time — there's no wrong order." },
   { mascot: "thumbs", text: "Your work saves itself. When you're ready, export it from the menu — OBJ for Roblox, glTF for almost everything else." },
-  { mascot: "wand", text: "Have an AI agent? Connect it through MCP from the menu (AI agent) and it can build alongside you. Totally optional — Facet works great by hand, too.", aiAgent: true, nextLabel: "Done" },
+  { mascot: "wand", text: "Have an AI agent? Connect it through MCP from the menu (AI agent) and it can build alongside you. Totally optional — TracModel works great by hand, too.", aiAgent: true, nextLabel: "Done" },
   { mascot: "celebrate", text: "That's it — you're a 3D modeller now. Replay this guide anytime from the menu.", nextLabel: "Start creating" },
 ];
 
@@ -179,7 +179,7 @@ function showStep(index: number): void {
   if (!card || !parts) {
     card = document.createElement("div");
     card.setAttribute("role", "dialog");
-    card.setAttribute("aria-label", "Facet guide");
+    card.setAttribute("aria-label", "TracModel guide");
     const img = document.createElement("img");
     img.className = "guide-mascot";
     img.alt = "";

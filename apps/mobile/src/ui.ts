@@ -775,7 +775,7 @@ function syncSheet(): void {
       })();
       const url = h("input", { type: "url", "aria-label": "Server URL", placeholder: "https://facet-mcp.your-name.workers.dev", value: saved, autocapitalize: "off", spellcheck: false });
       body.append(
-        h("p", { class: "muted", text: "Start a shared session on your own Facet MCP server (Cloudflare Worker). An AI client connected to it can see and edit this scene live." }),
+        h("p", { class: "muted", text: "Start a shared session on your own TracModel MCP server (Cloudflare Worker). An AI client connected to it can see and edit this scene live." }),
         h("label", { class: "col" }, h("span", { text: "Server URL" }), url),
         btn("Start session", async (ev) => {
           const b = ev?.currentTarget as HTMLButtonElement | undefined;
@@ -860,7 +860,7 @@ function syncSheet(): void {
 
 function openProjectSheet(): void {
   openSheet("Open project", (body, close) => {
-    body.append(h("p", { class: "muted", text: "Projects saved by Facet live in Documents/Facet." }));
+    body.append(h("p", { class: "muted", text: "Projects saved by TracModel live in Documents/Facet." }));
     const list = h("div", { class: "list" }, h("p", { class: "muted", text: "Looking…" }));
     body.append(list, btn("Browse files…", () => { close(); void openProject(); }));
     void listSavedProjects().then((saved) => {
@@ -904,7 +904,7 @@ function menuSheet(): void {
       );
     body.append(
       list,
-      h("p", { class: "muted small", text: "Facet · mesh, texture and sculpt engines · exports OBJ, glTF/GLB, STL, Roblox .rbxm" }),
+      h("p", { class: "muted small", text: "TracModel · mesh, texture and sculpt engines · exports OBJ, glTF/GLB, STL, Roblox .rbxm" }),
     );
     void readPrevAutosave().then((prev) => {
       if (prev) list.append(item("Restore previous scene", restorePrevScene, "⟳"));

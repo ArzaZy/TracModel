@@ -1,0 +1,95 @@
+name: Publish TracModel APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        type: string
+        default: "v1.0.0"
+      title:
+        description: "Release title"
+        type: string
+        default: "TracModel v1.0.0"
+      target_branch:
+        description: "Target branch/commit for the release tag"
+        type: string
+        default: "main"
+      expected_sha256:
+        description: "Expected SHA-256 of dist/TracModel-release.apk"
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-apk
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout staging ref
+        uses: actions/checkout@v4
+
+      - name: Verify APK integrity and signature (no rebuild)
+        run: |
+          set -euo pipefail
+          APK="dist/TracModel-release.apk"
+          test -f "$APK"
+
+          SIZE=$(stat -c '%s' "$APK")
+          echo "APK size: $SIZE bytes"
+          test "$SIZE" -eq 1355633
+
+          echo "${{ inputs.expected_sha256 }}  $APK" | sha256sum -c -
+
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+
+      - name: Create Full GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TITLE: ${{ inputs.title }}
+          TARGET_REF: ${{ inputs.target_branch }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "dist/TracModel-release.apk" --clobber
+          else
+            gh release create "$RELEASE_TAG" "dist/TracModel-release.apk" \
+              --target "$TARGET_REF" \
+              --title "$RELEASE_TITLE" \
+              --notes "TracModel v1.0.0 Android release APK (package: app.tracmodel.modeler, minSdk: 26, targetSdk: 37)."
+          fi
+
+      - name: Verify Full Release, tag, and uploaded asset SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --json tagName,isDraft,isPrerelease,url,assets --jq '
+            if .tagName != "'"$RELEASE_TAG"'" then error("Tag mismatch")
+            elif .isDraft != false then error("Release is still a draft")
+            elif .isPrerelease != false then error("Release is a prerelease")
+            elif ([.assets[] | select(.name == "TracModel-release.apk" and .size == 1355633)] | length) != 1 then error("APK asset missing or size mismatch")
+            else .
+            end
+          '
+          rm -f /tmp/uploaded-TracModel-release.apk
+          gh release download "$RELEASE_TAG" -p "TracModel-release.apk" -O /tmp/uploaded-TracModel-release.apk
+          test "$(stat -c '%s' /tmp/uploaded-TracModel-release.apk)" -eq 1355633
+          echo "${{ inputs.expected_sha256 }}  /tmp/uploaded-TracModel-release.apk" | sha256sum -c -
+          rm -f /tmp/uploaded-TracModel-release.apk
+
+      - name: Cleanup staging branch on completion, failure, or cancellation
+        if: ${{ always() && github.ref_name != 'main' && startsWith(github.ref_name, 'temp/release-') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push origin --delete "${{ github.ref_name }}" || true

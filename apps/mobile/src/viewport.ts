@@ -617,8 +617,8 @@ export class Viewport {
     wireframe?: boolean;
     highlightFaces?: { objectId: string; faces: number[] } | null;
   }): { dataUrl: string; width: number; height: number } {
-    if (document.hidden) throw new Error("Facet is in the background; ask the user to bring it to the foreground");
-    if (this.renderer.getContext().isContextLost()) throw new Error("Graphics context lost; reopen Facet");
+    if (document.hidden) throw new Error("TracModel is in the background; ask the user to bring it to the foreground");
+    if (this.renderer.getContext().isContextLost()) throw new Error("Graphics context lost; reopen TracModel");
     this.refresh();
     const cols = opts.views.length > 1 ? 2 : 1;
     const rows = Math.ceil(opts.views.length / cols);

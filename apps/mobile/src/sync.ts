@@ -56,12 +56,12 @@ export async function createSession(baseUrl: string): Promise<StoredSession> {
     throw new Error("Server URL must start with https://");
   }
   const res = await fetchTimeout(`${base}/api/sessions`, { method: "POST" });
-  if (!res.ok) throw new Error(res.status === 429 ? "Too many sessions, try again later" : `Server returned ${res.status} — check that this is your Facet MCP server URL`);
+  if (!res.ok) throw new Error(res.status === 429 ? "Too many sessions, try again later" : `Server returned ${res.status} — check that this is your TracModel MCP server URL`);
   let data: CreateSessionResponse;
   try {
     data = (await res.json()) as CreateSessionResponse;
   } catch {
-    throw new Error("That URL did not answer like a Facet MCP server — check the URL");
+    throw new Error("That URL did not answer like a TracModel MCP server — check the URL");
   }
   const session = { ...data, baseUrl: base };
   storeSession(session);

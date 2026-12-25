@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Facet</string>
-    <string name="title_activity_main">Facet</string>
-    <string name="package_name">app.facet.modeler</string>
-    <string name="custom_url_scheme">app.facet.modeler</string>
+    <string name="app_name">TracModel</string>
+    <string name="title_activity_main">TracModel</string>
+    <string name="package_name">app.tracmodel.modeler</string>
+    <string name="custom_url_scheme">app.tracmodel.modeler</string>
 </resources>

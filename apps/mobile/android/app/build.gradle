@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "app.facet.modeler"
+    namespace = "app.tracmodel.modeler"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId = "app.facet.modeler"
+        applicationId = "app.tracmodel.modeler"
         minSdk = rootProject.ext.minSdkVersion
         // CI mengisi ini lewat env (lihat .github/workflows/android-release.yml)
         def facetVersionCode = System.getenv("FACET_VERSION_CODE")
@@ -35,17 +35,25 @@ android {
         }
         release {
             def ksPath = System.getenv("FACET_KEYSTORE_PATH")
+            def ksPropsFile = rootProject.file('keystore.properties')
             if (ksPath) {
                 storeFile file(ksPath)
                 storePassword System.getenv("FACET_KEYSTORE_PASSWORD")
                 keyAlias System.getenv("FACET_KEY_ALIAS")
                 keyPassword System.getenv("FACET_KEY_PASSWORD")
+            } else if (ksPropsFile.exists()) {
+                def ksProps = new Properties()
+                ksPropsFile.withInputStream { ksProps.load(it) }
+                storeFile file(ksProps['storeFile'])
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
             }
         }
     }
     buildTypes {
         release {
-            if (System.getenv("FACET_KEYSTORE_PATH")) {
+            if (System.getenv("FACET_KEYSTORE_PATH") || rootProject.file('keystore.properties').exists()) {
                 signingConfig signingConfigs.release
             }
             minifyEnabled true
